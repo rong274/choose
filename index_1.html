@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>她的選擇</title>
+<style>
+:root{--ink:#18214a;--night:#22306b;--sky:#dfe8f3;--red:#c8203f;--gold:#e9a81c;--leaf:#1d7a68;--soft:#55608a;--line:#b9c6dc}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1,h2{font-family:"Noto Serif TC","Songti TC","DFKai-SB",serif;line-height:1.3;margin:0;text-wrap:balance}h1{font-size:clamp(38px,8vw,58px)}h2{font-size:clamp(25px,4.6vw,33px)}p{margin:8px 0}
+main{max-width:780px;margin:0 auto;padding:16px 14px 48px}main.play{max-width:min(980px,max(560px,calc((100vh - 165px)*1.5)));padding:8px 10px 20px}main.wide{max-width:1080px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.patch{background:#fff;border-radius:14px;padding:8px}.in{border:2px dashed var(--line);border-radius:9px;overflow:hidden}.body{padding:16px 20px 20px}
+.year{color:var(--red);font-weight:700}.note{font-size:15px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 24px;font-weight:700;min-height:48px}.go:disabled{opacity:.45}.alt{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 16px;min-height:48px}.plain{background:none;border:0;text-decoration:underline;color:var(--soft);min-height:44px}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}label{font-weight:700}input{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 11px;font-weight:400}
+.err{color:var(--red);font-weight:700;min-height:1.7em;margin:6px 0 0}
+#world{position:relative}#map{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation;cursor:pointer;background:#cfe0ee;-webkit-tap-highlight-color:transparent}
+.hud{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:center;padding:2px 4px 8px;font-weight:700}.vals{display:flex;gap:8px}.vals span{background:#fff;border-radius:8px;padding:1px 10px;border-bottom:4px solid}
+#task{background:var(--night);color:#fff;border-radius:10px;padding:7px 16px;margin-bottom:8px;font-weight:700}
+.pop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(620px,96%);max-height:97%;overflow:auto;background:#fff;border-radius:14px;padding:12px 18px 14px;box-shadow:0 6px 28px rgba(24,33,74,.4)}.pop h3{margin:0;font-size:21px;line-height:1.4}.pop p{margin:5px 0}.pop .row{margin-top:8px}
+.d{display:inline-block;font-weight:700;margin-right:12px}.up{color:var(--leaf)}.dn{color:var(--red)}
+.tag{display:inline-block;color:#fff;border-radius:8px;padding:1px 14px;font-weight:700}.成功{background:var(--leaf)}.突破{background:#8f6200}.失敗{background:var(--red)}
+.fact{background:var(--night);color:#fff;border-radius:10px;padding:12px 18px;margin-top:14px}.fact strong{color:#ffd36b;display:block}
+.block{border-top:2px dashed var(--line);margin-top:16px;padding-top:12px}.block>strong{display:block}
+.path{list-style:none;margin:6px 0;padding:0}.path li{border-bottom:1px solid var(--line);padding:7px 0;line-height:1.5}
+.q{border:2px solid var(--gold);border-radius:10px;padding:10px 16px;margin-top:10px}.q b{font-size:20px;line-height:1.45;display:block}
+textarea{font:inherit;font-size:15px;width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 12px;color:inherit;background:#fff;margin-top:10px}
+#world.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.st{margin-top:20px}.bar{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 110px;gap:12px;align-items:center;padding:5px 0;font-size:16px;line-height:1.4}.bar>div{background:#e4ebf5;border-radius:6px;height:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--night)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}th{white-space:nowrap}
+@media(max-width:620px){.f{grid-template-columns:1fr}.pop{position:static;transform:none;width:100%;margin-top:8px;box-shadow:none}.bar{grid-template-columns:1fr 70px}.bar>div{display:none}input{max-width:none}}
+@media(prefers-reduced-motion:reduce){#world.shake{animation:none}}
+
+#map{touch-action:none}
+#pad{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:10px;pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(24,33,74,.62);color:#fff;border:2px solid rgba(255,255,255,.75);font-weight:700}
+.dp{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}.dp button{border-radius:12px;font-size:20px;padding:0}#act{width:84px;height:84px;border-radius:50%;font-size:19px;margin-bottom:26px}
+@media(pointer:coarse){#pad{display:flex}}
+#bagbar{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--soft);padding:6px 4px}
+.enc{display:grid;gap:8px;margin-top:8px}.enc button{text-align:left;line-height:1.4}.enc small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:620px){#pad{position:static;margin-top:6px}}
+</style></head><body><main id="app"></main>
+<script>
+"use strict";
+/* ==================== 故事資料：要改文字只改這裡 ==================== */
+/* v 的順序：勇氣、支持、安全。r 的列是第二題 A/B/C，欄是第一題 A/B/C */
+const OUT={成功:[1,2,0],突破:[0,1,1],失敗:[1,0,-1]};
+const CH=[
+{t:'上學',who:'莎赫拉',age:13,y:'1996 年　阿富汗 赫拉特',c:'#c8203f',
+ intro:'塔利班取得政權後，女孩不能上學。弟弟今天照常走進校門，莎赫拉卻被留在外面。',
+ q1:'學校不讓女孩進去。你想繼續讀書，要去哪裡？小心檢查人員！',
+ o1:[['到校門口要求開門','守衛把你趕走，也記住了你的臉。兩位同學偷偷跟上來。',[2,1,-2]],['參加祕密的「縫紉班」','布料下面藏著詩集！你認識了一群愛讀書的女孩。',[1,2,-1]],['回家讀舊課本','很安全，但不懂的地方沒有人能教，你決定也去縫紉班看看。',[0,0,1]]],
+ q2:'檢查人員來敲門了！要撿起書本藏好，還是去前門、後門？',
+ o2:['把書藏進布料','到門口說：「我們有權利讀書！」','帶大家從後門離開'],
+ r:[[['失敗','他們認出你，仔細搜查，書被沒收。'],['成功','大家合作藏書，什麼都沒被發現，更多女孩加入。'],['突破','你躲過了，但手抖得縫不了線。']],
+    [['失敗','老師被帶走問話，縫紉班關閉。'],['突破','課停了，但鄰居悄悄借出新的房間。'],['失敗','沒有人敢接話，你被趕回家。']],
+    [['突破','兩位同學帶路，大家平安到她家上課。'],['突破','分成三組，輪流在不同人家裡上課。'],['失敗','你不熟悉路，大家走散了，課程中斷。']]],
+ f:'赫拉特真的有「金針縫紉學校」。女性把筆記本藏在縫紉用品下，聽大學教授講文學。2002 年女孩重返校園，但 2021 年後，中學以上又禁止女孩就讀。'},
+{t:'工作',who:'卡門',age:25,y:'1973 年　西班牙',c:'#7d4fa0',
+ intro:'佛朗哥政權的法律規定，結婚的女性要先生同意才能工作。卡門找到工作了，先生卻不太贊成。',
+ q1:'公司說：「請先生簽名同意，法律規定的。」你要去找誰？',
+ o1:[['自己偷偷簽名，交給公司','你得到工作了！可是每次老闆看文件，你都很緊張。',[2,0,-2]],['回家慢慢說服先生','吵了好幾次，他終於簽名：「我以前沒想過這不公平。」',[0,1,1]],['和其他女性請教女律師','原來有這麼多人遇到一樣的事！鄰居卻開始說閒話。',[1,2,-1]]],
+ q2:'有人在公司前抗議：「結婚的女人應該回家！」你要走去哪裡？',
+ o2:['加入她們，一起要求修改法律','從側門進去，低調工作','走向老闆，當面理論'],
+ r:[[['失敗','有人查出簽名是假的，你失去工作。'],['突破','先生也站出來支持，有幾位同事改變想法。'],['成功','許多女性一起努力，法律終於修改了！']],
+    [['失敗','公司打電話給先生確認，謊言被揭穿。'],['突破','你保住工作，但別的女性還是要簽名。'],['失敗','老闆怕麻煩，請你和其他人離職。']],
+    [['突破','老闆怕事情鬧大，讓你先留下來。'],['失敗','老闆說：「叫你先生來跟我談。」你被辭退。'],['突破','你說出律師教的理由，老闆答應不再為難你。']]],
+ f:'西班牙真的有「丈夫許可」制度。在瑪麗亞．特洛等許多女性推動下，1975 年 5 月修改法律，已婚女性終於不必先生同意，就能自己決定工作。'},
+{t:'運動',who:'娜齊',age:17,y:'2021 年　阿富汗',c:'#e08a00',
+ intro:'塔利班重新掌權，女子足球隊一夜之間解散。娜齊的球衣還放在書包裡。',
+ q1:'女性不能再踢球了。你還想踢，要去哪裡？',
+ o1:[['照常到球場練球','有人拍手，也有人去通報。你們踢了十分鐘就得逃走。',[2,1,-2]],['在自家院子偷偷練','院子很小，球不能踢太大聲，但妹妹也跟著練。',[1,1,0]],['到朋友家，聯絡國外的隊友','收到回信了！但是你得把訊息全部刪掉，才不會被發現。',[1,2,-1]]],
+ q2:'有機會到國外重新組隊，但要離開家人。你要走去哪裡？',
+ o2:['搭車離開，到國外組隊','留在院子，教孩子踢球','寄信請國際足總承認球隊'],
+ r:[[['失敗','你的名字在名單上，出不了門。'],['失敗','沒有人接應，你到了車站又折返。'],['成功','你在新的國家，再次穿上球衣出賽。']],
+    [['失敗','有人來檢查院子，球被沒收。'],['突破','你教弟弟和鄰居踢球，球還在滾。'],['突破','你把國外的訓練方法教給孩子們。']],
+    [['突破','你在球場的照片附在信裡，記者開始報導。'],['突破','收到回信：「我們聽見了。」但是還要等。'],['成功','國內外隊友一起寫信，多年後球隊得到承認。']]],
+ f:'2021 年後，阿富汗女足球員流亡國外。國際足總在 2025 年同意成立難民球隊，2026 年 4 月修改規則，讓她們能參加正式國際賽。國內的女性仍然不能踢球。'}
+];
+/* 每章的小任務：撿到 item 交給 to，就多一位幫手；失敗時幫手會出現一次 */
+const QUEST=[
+{item:'線軸',ask:'阿姨：「我的線軸掉在水井那邊，檢查人員一直走來走去，我不敢去拿……」',thx:'阿姨：「謝謝你！以後有麻煩，就說你是來跟我學縫紉的。」',save:'阿姨趕來說：「她們是來跟我學縫紉的！」這次躲過了，大家改天再上課。'},
+{item:'連署書',ask:'同事：「我收集的連署書被風吹走了！上面有好多人的名字。」',thx:'同事：「太好了！這些人都願意幫你說話。」',save:'同事拿出連署書：「我們都支持她！」公司決定再給你一次機會。'},
+{item:'足球',ask:'小男孩：「我的球滾到草叢旁邊了，那裡有檢查人員……」',thx:'小男孩：「謝謝姊姊！我們家的人都會幫你。」',save:'小男孩的家人悄悄收留你，讓你能等待下一次機會。'}];
+const FOE=[['檢查人員','站住！你要去哪裡？','我要去買線。'],['說閒話的鄰居','結婚了還想工作？真不像話！','我只是出來買菜。'],['檢查人員','站住！女性不能來這裡。','我正要回家。']];
+const TIER=[['被迫停下來','失敗結局','這一次，阻礙太大了。不是她們不夠努力，而是規則不公平。'],['門開了一道縫','突破結局','改變還沒有完成，但是有人看見了希望。'],['改變正在發生','成功結局','因為有人站出來、有人幫忙，不公平的規則開始鬆動。']];
+const TRAIT=[['敢說真話的人','她先開口，別人才知道可以開口。'],['帶大家一起走的人','一個人做不到的事，她找來更多人。'],['守護火種的人','她讓希望悄悄留下來。']];
+const ASK=[['為什麼在遊戲裡有些做法會失敗、或是當時不能這麼做？','是主角做錯了，還是規則不公平？規則是誰訂的？同一個做法，為什麼有人成功、有人失敗？'],['如果換作是你，有沒有其他更好的辦法？','這個辦法需要誰幫忙？可能遇到什麼阻礙？會不會讓別人遇到危險？']];
+const VN=['勇氣','支持','安全'],VC=['#c8203f','#7d4fa0','#1d7a68'],ABC='ABC';
+
+/* ==================== 俯視地圖 ==================== */
+const T=48,VW=15,VH=10,PX=3;let x2;
+const R4=(c,x,y,w,h)=>{x2.fillStyle=c;x2.fillRect(x,y,w,h)};
+const rnd=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5;return n-Math.floor(n)};
+const GR={sand:['#e3c993','#d8bb82','#cda96c'],stone:['#d6d1c4','#c9c3b4','#b8b1a0'],grass:['#8cc47a','#7db76c','#6aa55c'],wood:['#c98f62','#bd8255','#a86f45'],field:['#5aa85c','#52a055','#e9f3e4'],path:['#c9b595','#bda987','#ad9874'],rug:['#a8283f','#9c2238','#e9a81c']};
+function tile(k,x,y){const c=GR[k],a=x*T,b=y*T;R4(c[0],a,b,T,T);if(k==='wood'){for(let i=0;i<3;i++)R4(c[2],a,b+i*16+14,T,2);return}if(k==='stone'){R4(c[1],a,b+T-3,T,3);R4(c[1],a+T-3,b,3,T);return}if((x+y)%2&&k!=='rug')R4(c[1],a,b,T,T);for(let i=0;i<2;i++){const p=rnd(x+i*7,y),q=rnd(y+i*3,x);if(k==='grass'){R4(c[2],a+6+p*30,b+8+q*28,3,9);R4(c[2],a+12+p*30,b+11+q*28,3,6)}else if(k==='sand'||k==='path')R4(c[2],a+6+p*34,b+6+q*34,6,3)}}
+/* 地圖零件：b=[x,y,w,h] 為不能走的格子；d 為門（可以走） */
+const WALL={mud:['#c57f4c','#a8653a','#ecd0a2'],pur:['#8f62ae','#744c93','#e5d8ee'],red:['#c8203f','#a31632','#f4efe2'],blu:['#34468f','#22306b','#cfdcec'],yel:['#c96f3b','#a8562f','#f3dfa6'],grn:['#2f8f7c','#1d7a68','#dcece5']};
+function house(x,y,w,h,k,dx,o={}){const c=WALL[k];return{b:[x,y,w,h],d:[x+dx,y+h-1],f(){const a=x*T,b=y*T,W=w*T,H=h*T,rh=H-T*1.25;R4('rgba(24,33,74,.18)',a+6,b+H-2,W,8);R4(c[2],a+4,b+rh-6,W-8,H-rh+6);R4('rgba(24,33,74,.14)',a+4,b+rh,W-8,8);R4(c[0],a-4,b+6,W+8,rh-2);for(let i=0;i<rh-10;i+=14)R4(c[1],a-4,b+16+i,W+8,3);R4(c[1],a-4,b+rh-4,W+8,6);R4('rgba(255,255,255,.25)',a-4,b+6,W+8,4);
+ for(let i=0;i<w;i++)if(i!==dx){R4('#18214a',a+i*T+12,b+H-42,24,22);R4('#bfe0f2',a+i*T+15,b+H-39,18,16);R4('#18214a',a+i*T+23,b+H-39,2,16)}
+ R4('#18214a',a+dx*T+8,b+H-46,32,46);R4(o.shut?'#7a4025':'#4a5cab',a+dx*T+11,b+H-43,26,43);if(o.shut){R4('#e9a81c',a+dx*T+17,b+H-26,14,12);R4('#18214a',a+dx*T+22,b+H-22,4,5)}else R4('#ffd36b',a+dx*T+31,b+H-22,4,4)}}}
+const tree=(x,y)=>({b:[x,y,1,1],f(){const a=x*T,b=y*T;R4('rgba(24,33,74,.18)',a+8,b+40,32,7);R4('#7a4025',a+19,b+28,10,16);R4('#1f6b4c',a+4,b-2,40,32);R4('#2e8a62',a+8,b-8,32,32);R4('#4fae80',a+13,b-3,12,9)}});
+const well=(x,y,w=2)=>({b:[x,y,w,2],f(){const a=x*T,b=y*T;R4('#8fa3bd',a+3,b+6,w*T-6,2*T-8);R4('#dfe8f3',a+3,b+3,w*T-6,2*T-18);R4('#4c9ad1',a+14,b+14,w*T-28,2*T-40);R4('#9fd0ee',a+20,b+20,26,5)}});
+const stall=(x,y,c)=>({b:[x,y,2,1],f(){const a=x*T,b=y*T;R4('#7a4025',a+4,b+18,88,28);R4('#c98f62',a+4,b+14,88,10);['#e9a81c','#c8203f','#5aa469','#e9a81c','#7d4fa0'].forEach((q,i)=>R4(q,a+10+i*17,b+10,11,10));for(let i=0;i<8;i++)R4(i%2?'#fff':c,a+i*12,b-20,12,22)}});
+const fence=(x,y,w,h=1)=>({b:[x,y,w,h],f(){for(let i=0;i<w;i++)for(let j=0;j<h;j++){const a=(x+i)*T,b=(y+j)*T;R4('#8a5a35',a,b+18,T,6);R4('#8a5a35',a,b+32,T,6);R4('#a8734a',a+6,b+10,9,34);R4('#a8734a',a+32,b+10,9,34)}}});
+const busT=(x,y)=>({b:[x,y,4,2],f(){const a=x*T,b=y*T;R4('#1d7a68',a+4,b+8,184,74);R4('#f6f8fb',a+4,b+8,184,16);for(let i=0;i<4;i++)i!==1&&R4('#cfe6f5',a+14+i*45,b+32,32,22);R4('#18214a',a+56,b+30,30,52);R4('#4a5cab',a+59,b+33,24,49);R4('#18214a',a+18,b+74,24,18);R4('#18214a',a+150,b+74,24,18)}});
+const mailT=(x,y)=>({b:[x,y,1,1],f(){const a=x*T,b=y*T;R4('#5d3a22',a+20,b+30,8,16);R4('#a31632',a+8,b-4,32,38);R4('#c8203f',a+8,b-8,32,34);R4('#18214a',a+14,b+2,20,5)}});
+const goalT=(x,y)=>({b:[x,y,1,3],f(){const a=x*T,b=y*T;for(let i=0;i<9;i++)R4('rgba(255,255,255,.6)',a+8,b+i*17,34,2);R4('#fff',a+4,b-4,6,T*3);R4('#fff',a+4,b-4,38,5);R4('#fff',a+4,b+T*3-8,38,5)}});
+const sew=(x,y,w)=>({b:[x,y,w,1],f(){const a=x*T,b=y*T;R4('#7a4025',a+2,b+16,w*T-4,30);R4('#dfe8f3',a+2,b+4,w*T-4,22);R4('#c8203f',a+16,b+8,50,12);R4('#7d4fa0',a+80,b+10,34,10);R4('#18214a',a+w*T-40,b-8,26,20)}});
+const shelf=(x,y,w)=>({b:[x,y,w,1],f(){const a=x*T,b=y*T;R4('#7a4025',a+2,b-10,w*T-4,54);for(let i=0;i<w*4;i++){R4(['#c8203f','#e9a81c','#1d7a68','#dfe8f3'][i%4],a+8+i*11,b-4,8,18);R4(['#7d4fa0','#dfe8f3','#e9a81c','#c8203f'][i%4],a+8+i*11,b+20,8,18)}}});
+const bush=(a,b)=>{a*=T;b*=T;R4('#1f6b4c',a+1,b+16,46,30);R4('#3b9670',a+4,b+10,14,30);R4('#3b9670',a+18,b+6,14,34);R4('#3b9670',a+32,b+12,12,28);R4('#74c79c',a+8,b+15,4,7);R4('#74c79c',a+23,b+11,4,7);R4('#74c79c',a+37,b+17,4,7)};
+function man(p,t){const s=p.kid?2.5:PX,a=p.x*T+T/2,b=p.y*T+T-5,d=p.dir||'d',f=p.mv?Math.floor(t*8)%2:0,hop=p.hop?Math.abs(Math.sin(t*5+p.hop))*6:0,r=(c,x,y,w,h)=>R4(c,Math.round(a+x*s),Math.round(b+(y-18)*s-hop),w*s,h*s),dk='#18214a',sk='#f0c29a';
+ x2.fillStyle='rgba(24,33,74,.25)';x2.beginPath();x2.ellipse(a,b,6*s,2*s,0,0,7);x2.fill();
+ r(dk,-4,15+(p.mv&&f?-1:0),3,3);r(dk,1,15+(p.mv&&!f?-1:0),3,3);r(p.c,-5,8,10,8);r('rgba(24,33,74,.22)',-5,14,10,2);r(p.c,-6,9,1,5);r(p.c,5,9,1,5);r(sk,-6,13,1,2);r(sk,5,13,1,2);
+ const h=p.hs||p.hair||'#4a2c1a';r(h,-5,0,10,9);if(d!=='u'){const o=d==='l'?-4:d==='r'?-1:-3,w=d==='d'?6:5;r(sk,o,3,w,5);if(d!=='r')r(dk,d==='l'?-3:-2,4,1,2);if(d!=='l')r(dk,d==='r'?2:1,4,1,2)}
+ if(p.hs){r(h,-5,7,10,3)}if(p.cap){r(p.cap,-5,-1,10,4);if(d!=='u')r('#e9a81c',-1,0,2,1);r(dk,-5,3,10,1)}if(p.sign){r('#7a4025',6,-4,1,14);r(p.sign,3,-9,9,6)}}
+function icon(k,x,y,t){const a=x*T+T/2,b=y*T+T/2+Math.sin(t*4)*3;x2.fillStyle='rgba(255,211,107,.45)';x2.beginPath();x2.arc(a,b,20+Math.sin(t*5)*2,0,7);x2.fill();
+ if(k==='足球'){x2.fillStyle='#fff';x2.beginPath();x2.arc(a,b,11,0,7);x2.fill();R4('#18214a',a-4,b-4,8,8)}else if(k==='線軸'){R4('#7a4025',a-9,b-12,18,5);R4('#c8203f',a-7,b-7,14,14);R4('#7a4025',a-9,b+7,18,5)}else if(k==='書'){R4('#a31632',a-13,b-10,26,20);R4('#fff',a-10,b+4,23,5);R4('#ffd36b',a-6,b-5,12,3)}else{R4('#fff',a-9,b-13,18,26);for(let i=0;i<4;i++)R4('#55608a',a-6,b-8+i*5,12,2)}}
+function pill(t,a,b,bg,fg,sz=17){x2.font=`700 ${sz}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;x2.textAlign='center';const w=x2.measureText(t).width+16;x2.fillStyle=bg;x2.beginPath();x2.roundRect(a-w/2,b-14,w,28,7);x2.fill();x2.fillStyle=fg;x2.fillText(t,a,b+6)}
+/* 場景。foe：巡邏的人，path 是來回走的點；bush：草叢；spots 依 A/B/C 順序 */
+const W3=['#7d4fa0','#1d7a68','#3557b7'],rim=(w,h)=>{const o=[];for(let x=0;x<w;x++)o.push(tree(x,h-1));for(let y=5;y<h-1;y++)o.push(tree(0,y),tree(w-1,y));return o};
+const town1=[...rim(22,14),house(1,1,4,3,'mud',1),house(9,1,4,3,'pur',1),house(16,1,5,3,'red',2,{shut:1}),stall(6,8,'#1d7a68'),stall(9,8,'#c8203f'),well(12,10),tree(6,2),tree(14,2)],
+ town2=[...rim(22,14),house(1,1,4,3,'yel',1),house(8,1,6,3,'blu',2),house(17,5,4,3,'grn',1),well(9,8,3),stall(4,8,'#c8203f'),tree(6,2),tree(16,2),tree(19,2)],
+ town3=[...rim(22,14),house(1,1,4,3,'mud',1),house(15,1,4,3,'grn',1),fence(1,8,2),fence(5,8,1),fence(5,5,1,1),goalT(20,8),tree(7,5),tree(13,2),stall(8,9,'#1d7a68')];
+const base=(k,row)=>(x,y)=>row.includes(y)?'path':k;
+const SC=[[
+ {w:22,h:14,g:base('sand',[4,5]),me:[3,12],it:town1,bush:[[4,6],[5,6],[8,6],[12,7],[13,7],[14,7],[4,10],[5,10],[17,7],[18,7],[9,11],[10,11]],
+  item:[15,11],giver:3,p:[{x:14,y:4,c:'#3557b7',kid:1,say:'弟弟：「為什麼你不能和我一起上學？」'},{x:7,y:4,c:'#8a4b2d',hs:'#1d7a68',say:'鄰居：「縫紉班的布料下面，藏著別的東西喔。」'},{x:2,y:9,c:'#55608a',hs:'#dfe8f3',say:'奶奶：「被檢查人員看到，就躲進草叢。你的舊課本，我都收在家裡。」'},{x:7,y:10,c:'#e9a81c',hs:'#7d4fa0',q:1}],
+  foe:[{path:[[6,5],[13,5]]},{path:[[16,6],[16,12]]},{path:[[15,5],[20,5]]}],
+  spots:[{at:[18,3],tag:[18.5,1.3],n:'學校'},{at:[10,3],tag:[11,1.3],n:'縫紉班'},{at:[2,3],tag:[3,1.3],n:'家'}]},
+ {w:15,h:10,g:(x,y)=>x>4&&x<11&&y>3&&y<8?'rug':'wood',me:[7,6],inside:1,books:[[3,4],[10,3],[4,8],[11,7]],
+  it:[{b:[0,0,15,2],f(){R4('#eadfca',0,0,720,96);R4('#c9b48c',0,84,720,12);R4('#bfe0f2',300,20,80,44);R4('#18214a',338,20,4,44)}},sew(6,2,3),shelf(11,2,2),shelf(1,2,2),{b:[0,5,1,2],d:[0,5],f(){R4('#5d3a22',0,5*T,18,2*T)}},{b:[14,5,1,2],d:[14,5],f(){R4('#22306b',14*T+30,5*T,18,2*T)}}],bush:[],
+  p:[{x:9,y:4,c:'#1d7a68',hs:'#22306b',say:'老師：「大家先別慌，一起想辦法。」'},{x:5,y:6,c:'#7d4fa0',hs:'#e9a81c',say:'同學：「地上的書要全部撿起來，才藏得住！」'},{x:12,y:4,c:'#3557b7',hs:'#c8203f',say:'同學：「後門通到我家那條巷子。」'},{x:2,y:7,c:'#e9a81c',kid:1,say:'把風的孩子：「他們就在門外！」'}],
+  foe:[],spots:[{at:[7,3],tag:[7.5,1.6],n:'縫紉桌'},{at:[1,5],tag:[1.2,4.4],n:'前門'},{at:[13,5],tag:[13.8,4.4],n:'後門'}]}
+],[
+ {w:22,h:14,g:base('stone',[4,5]),me:[3,12],it:town2,bush:[[5,6],[6,6],[13,7],[14,7],[7,10],[7,11],[15,10],[16,10],[12,11],[18,10]],
+  item:[13,9],giver:3,p:[{x:4,y:5,c:'#3557b7',say:'先生：「大家都說，太太應該待在家裡。」'},{x:12,y:4,c:'#8a4b2d',cap:'#18214a',say:'職員：「沒有先生簽名，我們不能用你。」'},{x:19,y:9,c:'#c8203f',hair:'#2a1a10',say:'女子：「我也遇到一樣的事！律師很願意聽。」'},{x:5,y:11,c:'#1d7a68',hair:'#7a4025',q:1}],
+  foe:[{path:[[7,5],[15,5]],c:'#7d4fa0'},{path:[[14,8],[14,12]],c:'#8a4b2d'}],
+  spots:[{at:[10,3],tag:[11,1.3],n:'公司'},{at:[2,3],tag:[3,1.3],n:'家'},{at:[18,7],tag:[19,5.4],n:'律師事務所'}]},
+ {w:22,h:14,eve:1,g:base('stone',[4,5]),me:[3,12],it:town2,bush:[[5,6],[6,6],[13,7],[14,7],[7,10],[7,11],[15,10],[16,10],[12,11],[18,10]],
+  item:[13,9],giver:3,p:[{x:12,y:4,c:'#8a4b2d',cap:'#18214a',say:'老闆：「外面這樣吵，我很為難。」'},{x:17,y:11,c:'#c8203f',hair:'#2a1a10',sign:'#ffd36b',hop:1,say:'女子：「一個人說沒用，我們一起說！」'},{x:19,y:11,c:'#e9a81c',hair:'#7a4025',sign:'#ffd36b',hop:2,say:'女子：「法律是人訂的，就可以改！」'},{x:5,y:11,c:'#1d7a68',hair:'#7a4025',q:1}],
+  foe:[{path:[[5,5],[11,5]],c:'#55608a',sign:'#fff'},{path:[[12,6],[16,6]],c:'#8a4b2d',sign:'#fff'},{path:[[14,8],[14,12]],c:'#6b4a2f',sign:'#fff'}],
+  spots:[{at:[18,11],tag:[18.5,9.7],n:'一起請願的女性'},{at:[14,3],tag:[14.8,2.4],n:'側門'},{at:[11,4],tag:[11.5,3],n:'老闆'}]}
+],[
+ {w:22,h:14,g:(x,y)=>x>13&&x<21&&y>6&&y<12?'field':[4].includes(y)?'path':'sand',me:[8,12],it:town3,bush:[[6,7],[7,7],[11,6],[12,6],[12,10],[13,10],[13,6],[5,10],[6,10],[10,3]],
+  item:[11,8],giver:2,p:[{x:4,y:7,c:'#1d7a68',hs:'#e9a81c',kid:1,say:'妹妹：「姊姊，教我踢球！」'},{x:18,y:5,c:'#7d4fa0',hs:'#22306b',say:'朋友：「國外的隊友傳訊息來了，到我家看。」'},{x:5,y:12,c:'#3557b7',kid:1,q:1}],
+  foe:[{path:[[8,4],[14,4]]},{path:[[14,12],[14,6]]},{path:[[8,8],[4,8+1]]}].slice(0,2).concat({path:[[9,7],[9,5]]}),
+  spots:[{at:[17,9],tag:[17.5,8],n:'足球場'},{at:[3,6],tag:[3.4,5],n:'自家院子'},{at:[16,3],tag:[17,1.3],n:'朋友家'}]},
+ {w:22,h:14,eve:1,g:(x,y)=>x>13&&x<21&&y>6&&y<12?'field':[4].includes(y)?'path':'sand',me:[8,12],it:[...town3,busT(8,1),mailT(19,6)],bush:[[6,7],[7,7],[11,6],[12,6],[12,10],[13,10],[13,6],[5,10],[6,10]],
+  item:[11,8],giver:2,p:[{x:3,y:7,c:'#3557b7',kid:1,say:'弟弟：「再教我一次剛剛那招！」'},{x:4,y:4,c:'#7d4fa0',hs:'#55608a',say:'媽媽：「不管你去哪裡，我都支持你。」'},{x:5,y:12,c:'#3557b7',kid:1,q:1},{x:16,y:10,c:'#1d7a68',hs:'#c8203f',say:'隊友：「把我們的故事寫下來，寄出去吧。」'}],
+  foe:[{path:[[7,4],[14,4]]},{path:[[14,12],[14,6]]},{path:[[9,7],[9,5]]}],
+  spots:[{at:[9,3],tag:[10,1],n:'往機場的車'},{at:[3,6],tag:[3.4,5],n:'自家院子'},{at:[19,7],tag:[19.4,5.4],n:'郵筒'}]}
+]];
+let run=null,raf=0;const DV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function prep(s){s.solid=new Set();s.it.forEach(({b,d})=>{for(let i=0;i<b[2];i++)for(let j=0;j<b[3];j++)if(!d||d[0]!==b[0]+i||d[1]!==b[1]+j)s.solid.add((b[1]+j)*99+b[0]+i)});s.wall=new Set(s.solid);s.p.forEach(p=>s.solid.add(p.y*99+p.x));s.bs=new Set(s.bush.map(([x,y])=>y*99+x));
+ const c=document.createElement('canvas');c.width=s.w*T;c.height=s.h*T;const o=x2;x2=c.getContext('2d');for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)tile(s.g(x,y),x,y);s.it.slice().sort((a,b)=>a.b[1]+a.b[3]-b.b[1]-b.b[3]).forEach(i=>i.f());x2=o;s.bg=c;return s}
+const bad=(s,x,y,g)=>x<0||y<0||x>=s.w||y>=s.h||s.solid.has(y*99+x)||(g&&s.bs.has(y*99+x));
+function route(s,a,b,g){const K=(x,y)=>y*99+x,q=[a],fr={[K(...a)]:null};while(q.length){const c=q.shift();if(c[0]===b[0]&&c[1]===b[1]){const r=[];let k=c;while(k){r.unshift(k);k=fr[K(...k)]}return r.slice(1)}for(const d of Object.values(DV)){const n=[c[0]+d[0],c[1]+d[1]];if((bad(s,...n,g)&&!(n[0]===b[0]&&n[1]===b[1]&&g))||K(...n)in fr)continue;fr[K(...n)]=c;q.push(n)}}return[]}
+function sight(s,f,len){const[dx,dy]=DV[f.dir],o=[],fx=Math.round(f.x),fy=Math.round(f.y);for(let k=-1;k<=1;k++)for(let i=1;i<=len;i++){if(k&&i<2)continue;const x=fx+dx*i+(dx?0:k),y=fy+dy*i+(dy?0:k);if(x<0||y<0||x>=s.w||y>=s.h||s.wall.has(y*99+x))break;o.push([x,y])}return o}
+function draw(R){const s=R.s,t=R.t,m=R.me,cx=Math.max(0,Math.min((s.w-VW)*T,(m.x+.5-VW/2)*T)),cy=Math.max(0,Math.min((s.h-VH)*T,(m.y+.5-VH/2)*T));R.cam=[cx,cy];x2.setTransform(R.k,0,0,R.k,0,0);x2.drawImage(s.bg,cx,cy,VW*T,VH*T,0,0,VW*T,VH*T);x2.translate(-cx,-cy);
+ s.spots.forEach((q,i)=>{const a=(q.at[0]+.5)*T,b=(q.at[1]+.5)*T,w=20+Math.sin(t*4+i)*3;x2.strokeStyle='#ffd36b';x2.lineWidth=5;x2.beginPath();x2.ellipse(a,b+10,w,w*.55,0,0,7);x2.stroke()});
+ if(!R.calm)s.foe.forEach(f=>{if(f.st==='rest')return;x2.fillStyle=f.st==='chase'||f.st==='see'?'rgba(200,32,63,.42)':'rgba(233,120,28,.34)';sight(s,f,R.len).forEach(([x,y])=>x2.fillRect(x*T+2,y*T+2,T-4,T-4))});
+ if(R.to){x2.strokeStyle='#22306b';x2.lineWidth=3;x2.strokeRect(R.to[0]*T+9,R.to[1]*T+9,T-18,T-18)}
+ if(R.books)R.books.forEach(([x,y])=>icon('書',x,y,t));if(s.item&&!R.has&&!G2(2))icon(QUEST[R.ch].item,...s.item,t);
+ [...s.p.map(p=>[p.y,()=>man(p,t)]),...s.foe.map(f=>[f.y,()=>man(f,t)]),[m.y,()=>man(m,t)],...s.bush.map(b=>[b[1]+.3,()=>bush(...b)])].sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+ s.p.forEach(p=>{if(p.q&&!G2(2)){pill(R.has?'！':'？',(p.x+.5)*T,p.y*T-18+Math.sin(t*4)*3,'#ffd36b','#18214a')}});
+ s.foe.forEach(f=>{const k=f.st==='see'||f.st==='chase'?'！':f.st==='lost'?'？':'';if(k)pill(k,(f.x+.5)*T,f.y*T-20,'#c8203f','#fff',22)});
+ if(s.eve){x2.fillStyle='rgba(60,40,110,.2)';x2.fillRect(cx,cy,VW*T,VH*T)}
+ s.spots.forEach((q,i)=>{const a=q.tag[0]*T,b=q.tag[1]*T;pill(q.n,a,b,R.near===i?'#c8203f':'#ffd36b',R.near===i?'#fff':'#18214a');if(a<cx||a>cx+VW*T||b<cy||b>cy+VH*T){const hw=q.n.length*7+22,u=Math.max(cx+hw,Math.min(cx+VW*T-hw,a)),v=Math.max(cy+20,Math.min(cy+VH*T-20,b)),dx=a-u,dy=b-v;pill((Math.abs(dx)>Math.abs(dy)?(dx<0?'◀ ':'▶ '):(dy<0?'▲ ':'▼ '))+q.n,u,v,'rgba(24,33,74,.82)','#ffd36b',14)}});
+ if(R.hid)pill('躲好了',(m.x+.5)*T,m.y*T-18,'#1d7a68','#fff',15);
+ const n=R.talk;if(n&&!R.lock)pill('…',(n.x+.5)*T,n.y*T-(n.q&&!G2(2)?48:18),'#fff','#18214a');
+ if(R.left>0){R4('#18214a',cx+210,cy+8,300,16);R4('#ffd36b',cx+212,cy+10,296*R.left/20,12)}}
+const G2=()=>G&&G.help[G.ch];
+
+/* ==================== 畫面工具與傳送 ==================== */
+const app=document.getElementById('app');
+function el(tag,attr,...kids){const n=document.createElement(tag);for(const k in attr||{}){const v=attr[k];if(k==='on')n.addEventListener('click',v);else if(v!==false&&v!=null)n.setAttribute(k,v)}for(const c of kids.flat(Infinity))if(c!=null&&c!==false)n.append(c);return n}
+function show(cls,...k){cancelAnimationFrame(raf);run=null;app.className=cls;app.replaceChildren(...k.flat(Infinity).filter(Boolean));scrollTo(0,0)}
+const patch=(...k)=>el('div',{class:'patch'},el('div',{class:'in'},el('div',{class:'body'},...k)));
+const online=typeof google!=='undefined'&&google.script&&google.script.run,demo={node:[],end:[]};
+const call=(fn,a)=>new Promise((ok,no)=>{if(online)return google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](a);if(fn==='saveNode')demo.node.push({...a,t:Date.now()});if(fn==='saveEnd')demo.end.push({...a,t:Date.now()});ok(fn==='getRecords'?demo:true)});
+const queue=[];let busy=false,lost=false;
+async function send(fn,a){queue.push([fn,a]);if(busy)return status();busy=true;status();while(queue.length){let ok=false;for(let i=0;i<4&&!ok;i++){try{await call(...queue[0]);ok=true}catch(e){await new Promise(r=>setTimeout(r,1500*(i+1)))}}if(!ok)lost=true;queue.shift()}busy=false;status()}
+function status(){const n=document.getElementById('save');if(n)n.textContent=!online?'試玩模式：紀錄只留在這個畫面，重新整理就會消失。':busy?'紀錄傳送中，請先不要關掉畫面…':lost?'有紀錄沒有送出。請按「複製本次紀錄文字」，貼給老師。':'紀錄已送出。'}
+
+/* ==================== 遊戲 ==================== */
+let G;
+const delta=v=>v.map((n,i)=>n?el('span',{class:'d '+(n>0?'up':'dn')},`${VN[i]} ${n>0?'+':'－'}${Math.abs(n)}`):null);
+const add=v=>{G.v=G.v.map((a,i)=>Math.max(0,Math.min(10,a+v[i])))};
+function vals(){const n=document.getElementById('vals');if(n)n.replaceChildren(...G.v.map((v,i)=>el('span',{style:'border-color:'+VC[i]},`${VN[i]} ${v}`)))}
+function home(){let sv={};try{sv=JSON.parse(localStorage.getItem('herway')||'{}')}catch(e){}
+ const f=(id,l,a)=>{const i=el('input',{id,...a});i.value=sv[id]||'';return[el('div',{},el('label',{for:id},l),i),i]},[a,ia]=f('cls','班級',{maxlength:10,placeholder:'例如 五甲'}),[b,ib]=f('seat','座號',{type:'number',min:1,max:50,inputmode:'numeric'}),[c,ic]=f('nick','匿名暱稱',{maxlength:10,placeholder:'不要寫真實姓名'}),err=el('p',{class:'err',role:'alert'});
+ const start=()=>{const cls=ia.value.trim(),seat=Number(ib.value),nick=ic.value.trim();if(!cls){err.textContent='請輸入班級。';return ia.focus()}if(!Number.isInteger(seat)||seat<1||seat>50){err.textContent='請輸入 1 到 50 的座號。';return ib.focus()}if(!nick){err.textContent='請取一個匿名暱稱。';return ic.focus()}
+  try{localStorage.setItem('herway',JSON.stringify({cls,seat,nick}))}catch(e){}G={cls,seat,nick,run:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ch:0,v:[2,1,3],pick:[],res:[],txt:[],help:[0,0,0],bag:[0,0,0],caught:0,t0:Date.now()};intro()};
+ [ia,ib,ic].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')start()}));
+ G=null;const cv=el('canvas',{width:VW*T,height:VH*T,'aria-hidden':'true',style:'display:block;width:100%'}),s=prep({...SC[0][0],foe:[{c:'#3b4252',cap:'#18214a',x:6,y:5,dir:'r',st:'walk'}]});x2=cv.getContext('2d');draw({s,t:1,k:1,ch:0,len:4,calm:0,me:{x:8,y:7,c:CH[0].c,hs:'#22306b',dir:'d'},lock:1});
+ show('',el('div',{class:'patch'},el('div',{class:'in'},cv,el('div',{class:'body'},el('h1',{},'她的選擇'),el('p',{},'三位女性，三個年代。帶著她們探索小鎮、躲開巡邏的人、尋找幫手，為上學、工作和運動的權利找出路。'),el('div',{class:'f'},a,b,c),err,el('div',{class:'row'},el('button',{class:'go',on:start},'開始'),el('button',{class:'plain',on:login},'教師後台')),
+  el('p',{class:'note'},'主角是虛構人物，處境依真實事件改編，每章最後有「歷史真實小檔案」。禁令是當時的政權訂的，不代表所有當地人或信徒的想法。')))))}
+function intro(){const c=CH[G.ch];show('',patch(el('div',{class:'year'},`第 ${G.ch+1} 章／3　${c.y}`),el('h2',{},`${c.t}：${c.who}，${c.age} 歲`),el('p',{},c.intro),G.ch?null:el('p',{class:'note'},'用方向鍵或點地圖移動。橘色格子是巡邏的人看得到的地方，被追的時候可以躲進草叢。多和路人說話，幫助別人，別人也會幫你。'),el('div',{class:'row'},el('button',{class:'go',on:()=>stage(0)},'走進小鎮'))))}
+function pop(...k){const p=document.getElementById('pop');if(!p)return;p.replaceChildren(...(k.length?[el('div',{class:'pop',role:'dialog'},...k)]:[]));const b=p.querySelector('button');if(b){b.focus({preventScroll:true});if(innerWidth<=620)p.scrollIntoView({block:'nearest'})}}
+function shake(){const w=document.getElementById('world');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
+function stage(n){const c=CH[G.ch],s0=SC[G.ch][n],Q=QUEST[G.ch],F=FOE[G.ch],k=Math.min(2,Math.max(1,devicePixelRatio||1)),cv=el('canvas',{id:'map',width:VW*T*k,height:VH*T*k,role:'img','aria-label':c.y+'的地圖'}),hold=(d,l)=>{const b=el('button',{'aria-label':{u:'上',d:'下',l:'左',r:'右'}[d],style:`grid-area:${{u:'1/2',d:'3/2',l:'2/1',r:'2/3'}[d]}`},l);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.releasePointerCapture(e.pointerId)}catch(_){}press(d,1)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>press(d,0)));b.addEventListener('contextmenu',e=>e.preventDefault());return b};
+ show('play',el('div',{class:'hud'},el('span',{},`${c.t}　${c.who}`),el('span',{id:'vals',class:'vals'})),el('div',{id:'task'},n?c.q2:c.q1),el('div',{id:'world'},cv,el('div',{id:'pad'},el('div',{class:'dp'},hold('u','▲'),hold('l','◀'),hold('r','▶'),hold('d','▼')),el('button',{id:'act',on:()=>act()},'說話')),el('div',{id:'pop','aria-live':'polite'})),el('div',{id:'bagbar'}));
+ x2=cv.getContext('2d');vals();
+ const s=prep({...s0,p:s0.p.map(p=>({...p})),foe:s0.foe.map(f=>({c:'#3b4252',cap:G.ch===1?null:'#18214a',hair:'#6b4a2f',...f,x:f.path[0][0],y:f.path[0][1],i:1,dir:'d',st:'walk',w:0}))});
+ const me={x:s.me[0],y:s.me[1],c:c.c,hs:G.ch===1?null:['#22306b',,'#55608a'][G.ch],hair:'#2a1a10',dir:'u'},R=run={s,t:0,k,ch:G.ch,me,keys:[],near:-1,seen:-1,lock:0,to:null,calm:0,safe:2.5,len:4,has:G.bag[G.ch],books:s.books?s.books.map(b=>b.slice()):null,left:s.inside?20:0,path:null,press,act:()=>act()};
+ function press(d,on){R.keys=R.keys.filter(q=>q!==d);if(on){R.keys.unshift(d);if(!R.lock){R.path=null;R.to=null}}}
+ function bag(){const b=document.getElementById('bagbar');if(!b)return;b.replaceChildren(el('span',{},s.inside?`收起的書：${s.books.length-R.books.length}／${s.books.length}`:G.help[G.ch]?'幫手：已經找到':R.has?`背包：${Q.item}（拿去還給頭上有「！」的人）`:'幫手：頭上有「？」的人需要幫忙'),el('span',{},s.inside?'':'橘色格子是巡邏的人看得到的地方，草叢可以躲。'),el('span',{},matchMedia('(pointer:coarse)').matches?'方向鍵或點地圖移動':'方向鍵移動，空白鍵說話，也可以點地圖'))}
+ bag();const open=(...k)=>{R.lock=1;R.keys=[];pop(...k)},close=()=>{pop();R.lock=0;last=performance.now()};
+ const say=(t,then)=>open(el('p',{},t),el('div',{class:'row'},el('button',{class:'go',on:()=>{close();then&&then()}},'好')));
+ function act(){if(R.lock)return;const p=R.talk;if(!p)return;R.path=null;R.to=null;p.dir=Math.abs(me.x-p.x)>Math.abs(me.y-p.y)?(me.x<p.x?'l':'r'):(me.y<p.y?'u':'d');
+  if(!p.q)return say(p.say);if(G.help[G.ch])return say(Q.thx);if(!R.has)return say(Q.ask);G.help[G.ch]=1;add([0,1,0]);vals();bag();p.hop=1;open(el('p',{},Q.thx),el('p',{},el('b',{},'多了一位幫手！　'),delta([0,1,0])),el('div',{class:'row'},el('button',{class:'go',on:close},'好')))}
+ cv.addEventListener('pointerdown',e=>{if(R.lock)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*VW*T+R.cam[0],Y=(e.clientY-r.top)/r.height*VH*T+R.cam[1];let x=Math.floor(X/T),y=Math.floor(Y/T);const q=s.spots.find(q=>Math.abs(q.tag[0]*T-X)<60&&Math.abs(q.tag[1]*T-Y)<18);if(q)[x,y]=q.at;const p=s.p.find(p=>p.x===x&&p.y===y),from=[Math.round(me.x),Math.round(me.y)];R.goal=null;
+  if(p){if(R.talk===p)return act();let best=null;for(const d of Object.values(DV)){const a=[x+d[0],y+d[1]];if(bad(s,...a)||s.spots.some(q=>q.at.join()===a.join()))continue;const w=route(s,from,a);if(w.length&&(!best||w.length<best.length))best=w}if(best){R.path=best;R.goal=p;R.to=best[best.length-1]}return}
+  if(bad(s,x,y))return;R.path=route(s,from,[x,y]);R.to=R.path.length?[x,y]:null});
+ function face(o,a,b){o.dir=Math.abs(a)>Math.abs(b)?(a<0?'l':'r'):(b<0?'u':'d')}
+ function glide(o,v,dt){if(!o.go)return 0;const a=o.go[0]-o.x,b=o.go[1]-o.y,d=Math.hypot(a,b),st=v*dt;o.mv=1;if(d<=st){o.x=o.go[0];o.y=o.go[1];o.go=null;return 1}face(o,a,b);o.x+=a/d*st;o.y+=b/d*st;return 0}
+ function land(){const x=me.x,y=me.y,at=q=>q[0]===x&&q[1]===y;R.hid=s.bs.has(y*99+x);
+  if(R.books){const i=R.books.findIndex(at);if(i>=0){R.books.splice(i,1);bag()}}
+  if(s.item&&!R.has&&!G.help[G.ch]&&at(s.item)){R.has=G.bag[G.ch]=1;bag();R.path=null;R.to=null;return say(`撿到「${Q.item}」了！拿去還給頭上有「！」的人吧。`)}
+  R.near=s.spots.findIndex(q=>at(q.at));if(R.near>=0&&!(R.path&&R.path.length))offer(R.near)}
+ function offer(i){R.path=null;R.to=null;const t=n?c.o2[i]:c.o1[i][0];if(s.inside&&i===0&&R.books.length)return say(`還有 ${R.books.length} 本書散在地上，要全部撿起來才藏得住！`);
+  open(el('h3',{},t),el('div',{class:'row'},el('button',{class:'go',on:()=>decide(i,t)},'就這麼做'),el('button',{class:'alt',on:()=>{close();R.near=-1}},'再到別處看看')))}
+ function meet(f){R.path=null;R.to=null;me.go=null;me.x=Math.round(me.x);me.y=Math.round(me.y);G.caught++;document.getElementById('world')&&shake();
+  const free=(t,v)=>{add(v);vals();R.calm=4;f.st='walk';f.go=null;f.back=1;open(el('p',{},t),el('p',{},delta(v)),el('div',{class:'row'},el('button',{class:'go',on:close},'快走')))},
+  sent=(t,v)=>{add(v);vals();R.len=Math.max(2,R.len-1);R.safe=2.5;s.foe.forEach(f=>{f.x=f.path[0][0];f.y=f.path[0][1];f.i=1;f.go=null;f.st='walk';f.back=0});me.x=s.me[0];me.y=s.me[1];R.hid=0;R.near=-1;open(el('p',{},t),el('p',{},delta(v)),el('p',{class:'note'},'你被帶回起點，但是你更清楚他們巡邏的路線了。'),el('div',{class:'row'},el('button',{class:'go',on:close},'再試一次')))};
+  const nb=[4,5,6][G.ch],ns=[3,5,7][G.ch],b=(l,h,g)=>el('button',{class:'alt',on:g},l,el('small',{},h));
+  open(el('h3',{},`${F[0]}：「${F[1]}」`),el('div',{class:'enc'},
+   b('說出理由：「這樣不公平！」',`勇氣 ${nb} 以上才說得動（現在 ${G.v[0]}）`,()=>G.v[0]>=nb?free('對方愣住了，一時說不出話，你趁機離開。',[0,1,0]):sent('你的聲音發抖，話還沒說完就被打斷。',[1,0,-1])),
+   b(`找藉口：「${F[2]}」`,`安全 2 以上才會被相信（現在 ${G.v[2]}）`,()=>G.v[2]>=2?free('對方半信半疑，讓你走了。同樣的藉口不能一直用。',[0,0,-1]):sent('「又是你！」對方已經認得你的臉了。',[1,0,-1])),
+   b('請路人幫忙',`支持 ${ns} 以上才有人站出來（現在 ${G.v[1]}）`,()=>G.v[1]>=ns?free('幾位路人圍過來：「她是跟我們一起的。」但是他們的名字也被記下來了。',[0,-1,0]):sent('路人低下頭，沒有人敢說話。',[1,0,-1]))))}
+ function foes(dt){if(R.calm>0){R.calm=Math.max(0,R.calm-dt)}if(R.safe>0)R.safe-=dt;
+  for(const f of s.foe){f.mv=0;const px=Math.round(me.x),py=Math.round(me.y),D=Math.hypot(f.x-me.x,f.y-me.y),sees=!R.calm&&R.safe<=0&&!R.hid&&sight(s,f,R.len).some(([x,y])=>x===px&&y===py);
+   if(f.st==='walk'){if(f.w>0){f.w-=dt}else{if(!f.go){const q=f.path[f.i],r=route(s,[Math.round(f.x),Math.round(f.y)],q,1);if(r.length)f.go=r[0];else{f.i=1-f.i;f.w=.7;const z=f.path[f.i];face(f,z[0]-f.x,z[1]-f.y)}}glide(f,2,dt)}
+    if(sees||(!R.calm&&R.safe<=0&&!R.hid&&D<.9)){f.st='see';f.w=.55;face(f,me.x-f.x,me.y-f.y)}}
+   else if(f.st==='see'){f.w-=dt;if(f.w<=0){f.st='chase';f.w=5}}
+   else if(f.st==='chase'){f.w-=dt;if(D<1.05&&!(R.hid&&D>.6)){meet(f);return}if(R.hid||f.w<=0||D>6){f.st='lost';f.w=1.3;continue}if(!f.go){const r=route(s,[Math.round(f.x),Math.round(f.y)],[px,py],1);if(r.length)f.go=r[0]}glide(f,3.9,dt)}
+   else if(f.st==='lost'){if(f.go)glide(f,3,dt);f.w-=dt;if(f.w<=0){f.st='walk';f.w=0}}}}
+ function step(dt){R.t+=dt;if(R.lock){me.mv=0;return}me.mv=0;
+  if(!me.go){if(R.keys.length){const d=R.keys[0],[a,b]=DV[d];me.dir=d;if(!bad(s,me.x+a,me.y+b))me.go=[me.x+a,me.y+b]}else if(R.path&&R.path.length)me.go=R.path.shift();else{R.to=null;R.path=null}}
+  if(glide(me,5,dt)){land();if(!R.lock&&R.goal&&!(R.path&&R.path.length)){const p=R.goal;R.goal=null;face(me,p.x-me.x,p.y-me.y);R.talk=p;act()}}
+  if(R.lock)return;R.talk=me.go?null:s.p.filter(p=>Math.abs(p.x-me.x)+Math.abs(p.y-me.y)===1).sort((a,b)=>{const[u,v]=DV[me.dir],z=p=>p.x===me.x+u&&p.y===me.y+v?0:1;return z(a)-z(b)})[0]||null;
+  if(R.left>0){R.left-=dt;if(R.left<=0){add([0,0,-1]);vals();s.p.push({x:1,y:6,c:'#3b4252',cap:'#18214a',dir:'r',say:'檢查人員：「你們在做什麼？」'});s.solid.add(6*99+1);if(Math.round(me.x)===1&&Math.round(me.y)===6){me.x=2;me.y=6;me.go=null}R.path=null;R.to=null;shake();say('門被推開了！檢查人員走進來，快做決定！（安全 －1）')}}
+  foes(dt)}
+ function decide(i,t){pop();G.pick.push(i);
+  if(!n){const o=c.o1[i];add(o[2]);vals();if(o[2][2]<=-2)shake();else s.p.forEach((p,k)=>p.hop=k+1);send('saveNode',rec(t,'',o[1]));return pop(el('h3',{},t),el('p',{},o[1]),el('p',{},delta(o[2])),el('div',{class:'row'},el('button',{class:'go',on:()=>stage(1)},'繼續')))}
+  const a=G.pick[G.pick.length-2];let[k,txt]=c.r[i][a],sv=null;if(k==='失敗'&&G.help[G.ch]){k='突破';sv=Q.save}G.res.push(k);G.txt.push(sv?'本來要失敗了，但是'+sv:txt);add(OUT[k]);vals();if(k==='失敗')shake();else s.p.forEach((p,j)=>p.hop=j+1);send('saveNode',rec(t,k,G.txt[G.ch]));
+  pop(el('h3',{},el('span',{class:'tag '+k},k),'　'+t),el('p',{},txt),sv?el('p',{},el('b',{},'幫手來了！'),sv):null,el('p',{},delta(OUT[k])),el('p',{class:'note'},`這個後果，和你之前選了「${c.o1[a][0]}」有關。`),el('div',{class:'row'},el('button',{class:'go',on:fact},'看歷史真實小檔案')))}
+ const rec=(t,k,txt)=>({run:G.run,cls:G.cls,seat:G.seat,nick:G.nick,node:G.ch*2+n+1,key:ABC[G.pick[G.pick.length-1]],text:t,result:k,after:txt,v:G.v});
+ let last=performance.now();const loop=q=>{if(run!==R)return;const dt=Math.max(0,Math.min(.05,(q-last)/1000));last=q;step(dt);if(run!==R)return;draw(R);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+const KEY={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};
+addEventListener('keydown',e=>{if(!run||run.lock)return;if(KEY[e.key]){if(!e.repeat||!run.keys.includes(KEY[e.key]))run.press(KEY[e.key],1);e.preventDefault()}else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)run.act()}});addEventListener('keyup',e=>{if(run&&KEY[e.key])run.press(KEY[e.key],0)});addEventListener('blur',()=>{if(run)run.keys=[]});
+function fact(){const c=CH[G.ch],last=G.ch===2;show('',patch(el('div',{class:'year'},c.y),el('h2',{},`${c.who}的故事`),el('div',{class:'fact'},el('strong',{},'歷史真實小檔案'),c.f),el('div',{class:'row'},el('button',{class:'go',on:()=>{if(last)ending();else{G.ch++;intro()}}},last?'看結局':`下一章：${CH[G.ch+1].t}`))))}
+const pathLine=i=>{const c=CH[i],a=G.pick[i*2],b=G.pick[i*2+1];return`${c.t}（${c.who}）：${ABC[a]} ${c.o1[a][0]} → ${ABC[b]} ${c.o2[b]} → ${G.res[i]}`};
+function ending(){const pt=G.res.reduce((s,r)=>s+(r==='成功'?2:r==='突破'?1:0),0),k=pt<=1?0:pt<=3?1:2,d=[G.v[0]-5,G.v[1]-5.5,G.v[2]-2.5],tr=d.indexOf(Math.max(...d)),sec=Math.round((Date.now()-G.t0)/1000);
+ if(!G.sent){G.sent=1;send('saveEnd',{run:G.run,cls:G.cls,seat:G.seat,nick:G.nick,picks:G.pick.map(i=>ABC[i]),res:G.res,ending:TIER[k][0],kind:TIER[k][1],trait:TRAIT[tr][0],v:G.v,sec,caught:G.caught,helps:G.help.reduce((a,b)=>a+b,0)})}
+ const text=[`【她的選擇】${G.cls} ${G.seat} 號 ${G.nick}`,...[0,1,2].map(pathLine),`數值：勇氣 ${G.v[0]}、支持 ${G.v[1]}、安全 ${G.v[2]}`,`結局：${TIER[k][0]}（${TIER[k][1]}）　${TRAIT[tr][0]}`,`被發現 ${G.caught} 次，找到幫手 ${G.help.reduce((a,b)=>a+b,0)} 位`,`時間：${Math.floor(sec/60)} 分 ${sec%60} 秒`].join('\n'),
+ ta=el('textarea',{rows:6,readonly:'','aria-label':'本次紀錄文字',hidden:''}),cb=el('button',{class:'alt',on:async()=>{let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){ta.hidden=false;ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(_){}}if(!ok){ta.hidden=false;ta.focus();ta.select()}cb.textContent=ok?'已複製！':'請長按下方文字複製'}},'複製本次紀錄文字');ta.value=text;
+ show('',patch(el('div',{class:'year'},TIER[k][1]),el('h2',{},TIER[k][0]),el('p',{},TIER[k][2]),el('p',{},el('b',{},TRAIT[tr][0]+'：'),TRAIT[tr][1]),el('p',{class:'note'},`被發現 ${G.caught} 次，找到幫手 ${G.help.reduce((a,b)=>a+b,0)} 位。`),
+  el('div',{class:'block'},el('strong',{},'本次遊玩的選擇路徑'),el('ul',{class:'path'},[0,1,2].map(i=>{const c=CH[i],a=G.pick[i*2],b=G.pick[i*2+1];return el('li',{},el('span',{class:'tag '+G.res[i]},G.res[i]),` ${c.t}　${c.o1[a][0]} → ${c.o2[b]}`,el('div',{class:'note'},G.txt[i]))}))),
+  el('div',{class:'block'},el('strong',{},'和大家一起討論'),ASK.map((q,i)=>el('div',{class:'q'},el('b',{},`${i+1}. ${q[0]}`),el('div',{class:'note'},'老師可以接著問：'+q[1])))),
+  el('div',{class:'block'},el('strong',{},'歷史真實小檔案'),CH.map(c=>el('div',{class:'fact'},el('strong',{},`${c.t}　${c.y}`),c.f))),
+  el('div',{class:'row'},cb,el('button',{class:'plain',on:home},'再玩一次')),ta,el('p',{class:'note',id:'save'})));status()}
+
+/* ==================== 教師後台 ==================== */
+let code='',who=false,cls='';
+function login(){const i=el('input',{id:'code',type:'password',autocomplete:'off',style:'max-width:260px'}),err=el('p',{class:'err',role:'alert'}),b=el('button',{class:'go',on:async()=>{b.disabled=true;err.textContent='讀取中…';code=i.value;try{board(await call('getRecords',code))}catch(e){err.textContent=String(e.message||e).replace(/^.*Error:\s*/,'');b.disabled=false}}},'進入');i.addEventListener('keydown',e=>{if(e.key==='Enter')b.click()});
+ show('',patch(el('h2',{},'教師後台'),online?null:el('p',{class:'note'},'試玩模式不需要密碼，直接按「進入」。'),el('label',{for:'code'},'教師密碼'),i,err,el('div',{class:'row'},b,el('button',{class:'plain',on:home},'回首頁'))))}
+function board(d){const all=[...new Set([...d.node,...d.end].map(r=>String(r.cls)))].sort();if(!all.includes(cls))cls='';const nd=d.node.filter(r=>!cls||String(r.cls)===cls),ed=d.end.filter(r=>!cls||String(r.cls)===cls),runs={};
+ nd.forEach(r=>{const x=runs[r.run]||(runs[r.run]={...r,n:{}});x.n[r.node]=r});ed.forEach(r=>{const x=runs[r.run]||(runs[r.run]={...r,n:{}});x.end=r});const list=Object.values(runs).sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||a.seat-b.seat||a.t-b.t);
+ const re=el('button',{class:'go',on:async()=>{re.disabled=true;re.textContent='更新中…';try{board(await call('getRecords',code))}catch(e){re.textContent='更新失敗，再按一次';re.disabled=false}}},'更新紀錄'),pc=(n,t)=>t?Math.round(n/t*100):0,bar=(l,n,t)=>el('div',{class:'bar'},el('span',{},l),el('div',{},el('i',{style:`width:${pc(n,t)}%`})),el('span',{},`${n} 人　${pc(n,t)}%`));
+ show('wide',patch(el('h2',{},'今天的全班紀錄'),el('p',{},`共 ${list.length} 次遊玩，${ed.length} 次已到結局。`),el('div',{class:'row'},re,all.length>1?['',...all].map(c=>el('button',{class:'alt','aria-pressed':String(c===cls),style:c===cls?'background:#22306b;color:#fff':'',on:()=>{cls=c;board(d)}},c||'全部班級')):null,el('button',{class:'alt',on:()=>{who=!who;board(d)}},who?'隱藏座號與暱稱':'顯示座號與暱稱'),el('button',{class:'plain',on:home},'回首頁')),
+  !list.length?el('p',{},'還沒有紀錄。學生做出第一個選擇後，按「更新紀錄」就會出現。'):[
+  el('div',{class:'st'},el('strong',{},'結局人數'),TIER.map(t=>bar(`${t[0]}（${t[1]}）`,ed.filter(e=>e.ending===t[0]).length,ed.length))),
+  CH.map((c,i)=>[0,1].map(n=>{const a=nd.filter(r=>Number(r.node)===i*2+n+1);return el('div',{class:'st'},el('strong',{},`${c.t} ${n+1}　${n?c.q2:c.q1}`),[0,1,2].map(j=>{const q=a.filter(r=>r.key===ABC[j]),f=q.filter(r=>r.result==='失敗').length;return bar(`${ABC[j]} ${n?c.o2[j]:c.o1[j][0]}${n&&q.length?`（失敗 ${f} 人）`:''}`,q.length,a.length)}))})),
+  el('div',{class:'block'},el('strong',{},'每位學生的紀錄'),el('div',{class:'scroll'},el('table',{},el('thead',{},el('tr',{},[...(who?['班級','座號','暱稱']:['編號']),'上學','工作','運動','結局','稱號','被發現','幫手'].map(v=>el('th',{},v)))),el('tbody',{},list.map((x,k)=>el('tr',{},[...(who?[x.cls,x.seat,x.nick]:[k+1]),...[0,1,2].map(i=>{const a=x.n[i*2+1],b=x.n[i*2+2];return(a?a.key:'')+(b?` → ${b.key}　${b.result}`:'')}),x.end?x.end.ending:'進行中',x.end?x.end.trait:'',x.end?x.end.caught:'',x.end?x.end.helps:''].map(v=>el('td',{},String(v)))))))))]))}
+home();
+</script></body></html>
